@@ -1,0 +1,48 @@
+name: Pacchetto prodotti
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['build_pack.py', 'offlib.py', '.github/workflows/pack.yml']
+  schedule:
+    - cron: '17 3 4 * *'   # ogni mese, il 4 alle 03:17 UTC
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pack
+  cancel-in-progress: true
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Strumenti
+        run: sudo apt-get install -y pigz >/dev/null || true
+      - name: Costruisci il pacchetto
+        run: python3 build_pack.py --out out
+      - name: Data
+        id: d
+        run: echo "tag=pack-$(date -u +%Y%m%d-%H%M)" >> "$GITHUB_OUTPUT"
+      - name: Pubblica
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.d.outputs.tag }}
+          name: Pacchetto prodotti ${{ steps.d.outputs.tag }}
+          body: Prodotti alimentari da Open Food Facts (ODbL) per l'app Salem.
+          make_latest: true
+          files: out/*
+      - name: Tieni solo gli ultimi 2 pacchetti
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 50 --json tagName,createdAt --jq 'sort_by(.createdAt) | reverse | .[2:] | .[].tagName' | while read t; do
+            gh release delete "$t" --yes --cleanup-tag || true
+          done
