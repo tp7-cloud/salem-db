@@ -26,11 +26,11 @@ jobs:
           python-version: '3.12'
       - name: Strumenti
         run: sudo apt-get install -y pigz >/dev/null || true
-      - name: Costruisci il pacchetto
-        run: python3 build_pack.py --out out
       - name: Data
         id: d
         run: echo "tag=pack-$(date -u +%Y%m%d-%H%M)" >> "$GITHUB_OUTPUT"
+      - name: Costruisci il pacchetto
+        run: python3 build_pack.py --out out --tag ${{ steps.d.outputs.tag }}
       - name: Pubblica
         uses: softprops/action-gh-release@v2
         with:

@@ -34,6 +34,7 @@ def main():
     ap.add_argument('--csv', help='CSV gzip già scaricato')
     ap.add_argument('--out', default='out')
     ap.add_argument('--search', type=int, default=200000)
+    ap.add_argument('--tag', default='')
     ap.add_argument('--limit', type=int, default=0, help='solo per prove: righe massime')
     a = ap.parse_args()
     src = a.csv or download(OFF_URL, os.path.join('cache', 'off.csv.gz'))
@@ -101,7 +102,7 @@ def main():
     with open(os.path.join(out, 'search.json.gz'), 'wb') as fh:
         fh.write(sb)
     total += len(sb)
-    man = {'v': 1, 'date': datetime.date.today().isoformat(), 'n': len(rows), 'eu': sum(1 for v in rows.values() if v[2]),
+    man = {'v': 1, 'tag': a.tag, 'date': datetime.date.today().isoformat(), 'n': len(rows), 'eu': sum(1 for v in rows.values() if v[2]),
            'shards': N_SHARDS, 'chunks': chunks, 'search': {'f': 'search.json.gz', 'n': len(search), 'bytes': len(sb)},
            'bytes': total, 'source': 'Open Food Facts', 'license': 'ODbL 1.0 – https://opendatacommons.org/licenses/odbl/1-0/'}
     with open(os.path.join(out, 'manifest.json'), 'w') as fh:
