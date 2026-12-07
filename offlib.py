@@ -427,6 +427,8 @@ def parse_row(r, g):
         grp = PNNS.get(pn, 'ali')
         if grp == 'cer' and 'integral' in name.lower():
             grp = 'cei'
+    if grp == 'bzu' and kcal < 5 and (n['sug'] or 0) < 1:
+        grp = 'bev'
     al = al_codes(g(r, 'allergens_tags'), g(r, 'allergens'), g(r, 'allergens_en'))
     tr = al_codes(g(r, 'traces_tags'), g(r, 'traces'), g(r, 'traces_en'))
     ingr = g(r, 'ingredients_text_it') or g(r, 'ingredients_text')
