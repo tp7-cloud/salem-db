@@ -51,10 +51,15 @@ def parse(zpath, kind):
         for r in rd('wweia_food_category.csv'):
             wcat[r.get('wweia_food_category') or r.get('id')] = r.get('wweia_food_category_description') or r.get('description')
     foods = {}
+    from collections import Counter
+    dt = Counter()
+    print(kind, 'file nello zip:', names[:40], flush=True)
     for r in rd('food.csv'):
-        if kind == 'fndds' and r.get('data_type') not in ('survey_fndds_food',):
+        t = r.get('data_type') or ''
+        dt[t] += 1
+        if kind == 'fndds' and 'fndds' not in t and 'survey' not in t:
             continue
-        if kind == 'sr' and r.get('data_type') not in ('sr_legacy_food',):
+        if kind == 'sr' and t not in ('sr_legacy_food',):
             continue
         cid = r.get('food_category_id') or ''
         foods[r['fdc_id']] = {'id': int(r['fdc_id']), 'd': r['description'], 'cat': cats.get(cid, ''), 'src': kind, 'n': {}}
@@ -74,6 +79,7 @@ def parse(zpath, kind):
                 continue
             f['n'][k] = round(a, 4)
     out = [f for f in foods.values() if f['n']]
+    print(kind, 'tipi:', dict(dt), 'cibi letti:', len(foods), 'nutrienti mappati:', len(nut), flush=True)
     print(kind, len(out), 'alimenti', flush=True)
     return out
 
