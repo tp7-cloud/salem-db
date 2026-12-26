@@ -1,0 +1,30 @@
+name: Dati USDA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/usda_dump.py', '.github/workflows/usda.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  usda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Estrai nutrienti USDA
+        run: python3 tools/usda_dump.py
+      - name: Pubblica
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: usda-data
+          name: Dati USDA FoodData Central (pubblico dominio)
+          body: Nutrienti di SR Legacy e FNDDS usati da Salem per vitamine e minerali.
+          make_latest: false
+          files: out/usda.json.gz
